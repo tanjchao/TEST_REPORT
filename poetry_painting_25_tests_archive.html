@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>《詩情畫意》25 次開發與測試完整紀錄誌（2026/08 – 2026/12）</title>
+  <style>
+    :root {
+      --jade: #234e3f;
+      --jade-light: #edf3f0;
+      --cinnabar: #9e2a2b;
+      --cinnabar-soft: #fdf2f2;
+      --paper: #f8f5ee;
+      --card-bg: #ffffff;
+      --ink: #1f2d27;
+      --muted: #5a625e;
+      --border: #dcd5c7;
+      --gold: #b8860b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--paper);
+      color: var(--ink);
+      line-height: 1.8;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #1b3d31 0%, var(--jade) 65%, #2f6351 100%);
+      color: #fff;
+      padding: 2.5rem 1.25rem 2rem;
+      border-bottom: 4px solid var(--cinnabar);
+      text-align: center;
+      position: relative;
+    }
+
+    header .subtitle-en {
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      color: #cfe0d8;
+      text-transform: uppercase;
+      margin-bottom: 0.4rem;
+    }
+
+    header h1 {
+      font-size: clamp(1.55rem, 3.4vw, 2.25rem);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.55rem;
+    }
+
+    header .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.6rem 1.2rem;
+      font-size: 0.92rem;
+      color: #f3f0e6;
+      margin-top: 0.5rem;
+    }
+
+    header .meta-pill {
+      background: rgba(255, 255, 255, 0.13);
+      padding: 0.25rem 0.8rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    /* Sticky Controls & Timeline Nav */
+    .sticky-nav {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      background: rgba(248, 245, 238, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1rem;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .controls-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+
+    .filter-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .filter-btn {
+      border: 1px solid var(--jade);
+      background: #fff;
+      color: var(--jade);
+      padding: 0.32rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .filter-btn:hover,
+    .filter-btn.active {
+      background: var(--jade);
+      color: #fff;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex: 1;
+      max-width: 300px;
+      min-width: 200px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 0.36rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.88rem;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .search-box input:focus {
+      outline: none;
+      border-color: var(--jade);
+    }
+
+    .date-jump-strip {
+      display: flex;
+      gap: 0.35rem;
+      overflow-x: auto;
+      padding-bottom: 0.25rem;
+      scrollbar-width: thin;
+    }
+
+    .date-chip {
+      flex: 0 0 auto;
+      text-decoration: none;
+      font-size: 0.78rem;
+      padding: 0.22rem 0.6rem;
+      border-radius: 6px;
+      background: var(--jade-light);
+      color: var(--jade);
+      border: 1px solid #cddbd4;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .date-chip:hover {
+      background: var(--cinnabar);
+      color: #fff;
+      border-color: var(--cinnabar);
+    }
+
+    .date-chip.web {
+      background: #fcf4e6;
+      color: #8a5a00;
+      border-color: #e6d2ad;
+    }
+
+    .date-chip.web:hover {
+      background: #b87a14;
+      color: #fff;
+      border-color: #b87a14;
+    }
+
+    /* Main Timeline Container */
+    main {
+      max-width: 960px;
+      margin: 2rem auto 4rem;
+      padding: 0 1.25rem;
+      position: relative;
+    }
+
+    .timeline {
+      position: relative;
+      padding-left: 1.75rem;
+      border-left: 3px solid #c5d3cc;
+    }
+
+    .post-card {
+      position: relative;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem 1.75rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 4px 14px rgba(31, 45, 39, 0.05);
+      scroll-margin-top: 115px;
+    }
+
+    .post-card::before {
+      content: "";
+      position: absolute;
+      left: -2.35rem;
+      top: 1.65rem;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--cinnabar);
+      border: 3px solid var(--paper);
+      box-shadow: 0 0 0 2px var(--cinnabar);
+    }
+
+    .post-card.web-card::before {
+      background: #c88a3b;
+      box-shadow: 0 0 0 2px #c88a3b;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.65rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .badge-test {
+      background: var(--jade);
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.22rem 0.68rem;
+      border-radius: 6px;
+    }
+
+    .badge-date {
+      background: var(--cinnabar-soft);
+      color: var(--cinnabar);
+      border: 1px solid #ebc8c8;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 0.2rem 0.68rem;
+      border-radius: 6px;
+    }
+
+    .badge-mode {
+      font-size: 0.8rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      font-weight: 600;
+      background: var(--jade-light);
+      color: var(--jade);
+    }
+
+    .badge-mode.web {
+      background: #fcf4e6;
+      color: #8a5a00;
+    }
+
+    .orig-link {
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-decoration: none;
+      border-bottom: 1px dotted var(--muted);
+    }
+
+    .orig-link:hover {
+      color: var(--cinnabar);
+      border-color: var(--cinnabar);
+    }
+
+    .post-title {
+      font-size: 1.22rem;
+      font-weight: 700;
+      color: var(--jade);
+      margin-bottom: 0.45rem;
+      line-height: 1.45;
+    }
+
+    .players-line {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 1rem;
+      background: var(--paper);
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+      display: inline-block;
+    }
+
+    .post-body p {
+      margin-bottom: 0.9rem;
+      font-size: 1rem;
+      color: #242e29;
+      white-space: pre-line;
+      text-align: justify;
+    }
+
+    .post-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Photo Gallery inside each card */
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.9rem;
+      margin-top: 1.15rem;
+    }
+
+    .photo-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--paper);
+      cursor: zoom-in;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .photo-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+    }
+
+    .photo-item img {
+      width: 100%;
+      height: 230px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-caption {
+      padding: 0.45rem 0.65rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+      background: #faf8f3;
+    }
+
+    /* Lightbox Modal */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(15, 22, 19, 0.9);
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding: 1.5rem;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox img {
+      max-width: 94vw;
+      max-height: 82vh;
+      border-radius: 8px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .lightbox-cap {
+      color: #f3f0e6;
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      text-align: center;
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 1rem;
+      right: 1.5rem;
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      border: none;
+      font-size: 1.5rem;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    .back-top {
+      position: fixed;
+      right: 1.25rem;
+      bottom: 1.25rem;
+      background: var(--jade);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 0.55rem 0.95rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      z-index: 80;
+    }
+
+    .back-top:hover {
+      background: var(--cinnabar);
+    }
+
+    .empty-state {
+      display: none;
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border);
+      background: #f2ede2;
+    }
+
+    @media (max-width: 640px) {
+      .timeline {
+        padding-left: 1.15rem;
+      }
+      .post-card {
+        padding: 1.15rem 1.1rem;
+      }
+      .post-card::before {
+        left: -1.68rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header id="top">
+  <div class="subtitle-en">PLAYTESTING ARCHIVE &amp; DEVELOPMENT LOG  ｜  2026.08 – 2026.12</div>
+  <h1>《詩情畫意》25 次系統化開發與測試完整紀錄誌</h1>
+  <div class="meta-bar">
+    <span class="meta-pill">總計 25 次完整實測紀錄</span>
+    <span class="meta-pill">實體桌遊原型測試 18 次</span>
+    <span class="meta-pill">數位網頁版測試 7 次</span>
+    <span class="meta-pill">完整全文 ＋ 現場實測照片典藏</span>
+  </div>
+</header>
+
+<nav class="sticky-nav" aria-label="時間軸與篩選導覽">
+  <div class="controls-inner">
+    <div class="filter-row">
+      <div class="filter-btns">
+        <button class="filter-btn active" data-filter="all">全部顯示（25 次）</button>
+        <button class="filter-btn" data-filter="實體原型">實體原型測試（18 次）</button>
+        <button class="filter-btn" data-filter="網頁版">網頁版測試（7 次）</button>
+        <button class="filter-btn" data-filter="has-photo">含現場照片場次</button>
+      </div>
+      <div class="search-box">
+        <input type="search" id="searchInput" placeholder="搜尋日期、參與者、詩句或關鍵字…" />
+      </div>
+    </div>
+    <div class="date-jump-strip" id="dateJumpStrip"></div>
+  </div>
+</nav>
+
+<main>
+  <div class="timeline" id="timelineContainer"></div>
+  <div class="empty-state" id="emptyState">找不到符合條件的測試紀錄，請嘗試其他關鍵字或切換篩選條件。</div>
+</main>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+  <button class="lightbox-close" id="lightboxClose" aria-label="關閉大圖">&times;</button>
+  <img id="lightboxImg" src="" alt="測試現場放大照片" />
+  <div class="lightbox-cap" id="lightboxCap"></div>
+</div>
+
+<button class="back-top" onclick="window.scrollTo({top:0, behavior:'smooth'})">↑ 回到頂部</button>
+
+<footer>
+  《詩情畫意》原創古典文學桌遊開發檔案 ｜ 收錄第 1 次至第 25 次完整測試日誌與現場影像紀錄
+</footer>
+
+<script>
+const TEST_POSTS = [
+  {
+    "id": 1,
+    "test_label": "第 1 次測試（實體第 1 次）",
+    "date": "2026-08-07",
+    "date_display": "2026 年 8 月 7 日",
+    "mode_tag": "實體原型",
+    "title": "桌遊樂報-第一次測試自創桌遊:詩情畫意，玩了火熱連勝+給我100分",
+    "blog_url": "https://tanjteacher2023.blogspot.com/2026/08/100.html",
+    "players": "小俞、阿崇、阿佑、小亮、我",
+    "paragraphs": [
+      "今天 2026/8/7 終於測試了我的《詩情畫意》桌遊。早上小俞、阿崇、阿佑，小亮來到了辦公室，終於有人可以來測試我自創的《詩情畫意》，我們玩了一場，一共玩了 5 首詩。我們依照團隊合作的模式來玩，每首詩每個人拿一句，然後用擲骰的方式決定每句的第幾個字來作為我們要畫的題目。這樣玩起來比較有點難度，因為常常會需要畫出不一定同樣難度的字。",
+      "比如說一開始阿佑抽到了要畫「滅」這個字，結果畫出來之後我們都覺得那是一杯手搖飲。後來我幫他加了幾筆之後變成殺蟲劑，因為我知道答案是「滅」，所以以為他想要用殺蟲劑來代表「消滅」的意思，結果最後他說不是，他想要表達的是滅火器，這真是太難理解了，大家都以為那是殺蟲劑。",
+      "小俞算是很會畫圖的，而且也蠻能夠聯想的。題目是「星垂平野闊」的「垂」，她畫了一個起重機前端吊了一顆很重的鐵鎚，但是她沒有畫出鐵鎚往地上砸的情形，所以大家猜不太出來。我就幫她畫了幾條線，和地面炸開的樣子，呈現撞擊到地面的樣子，阿崇就馬上猜出「垂」，這一個題就答對了。然後當阿崇要畫「上」時，他就直接畫了一個箭頭指向上，大家就猜出來了。",
+      "然後在每個人都猜完之後呢，追加了「詩詞排序」——把四句排成正確的順序可以再加分。後來發現，在不知道第一句的情況下，其實大家很難排正確；但給了第一句呢，又會太簡單。我們就這樣玩了五首詩，能夠這樣一直玩下去，表示這個遊戲設計得沒什麼問題，今天的測試算是還蠻成功的！"
+    ],
+    "images": [
+      {
+        "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgwMrAcSCyqqBoH6DVfe_NRPfzqbqb0ZIptYl6pqJWvOo3wV-BS1whUHkNZ9uilLWvR8yPXkF5Gpl9Mu3tP8Wbb7tTD6B1urb45hwdxa2pC_RDQsDOtEs432BGygPNI7YHjTah_SFMdzlaTj2zXo5xtIzFtapSQaZD-uSbdei9E8ztD9pV_oN2A0Abx-lZl/s4096/IMG20260807160255.jpg",
+        "caption": "2026/08/07 第一次測試現場紀錄（一）"
+      },
+      {
+        "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiFgvD3VQfc8X4X4kXH3R20Wpf99_yggcv1QEL2VSS-ba9ILffcaJPOunBtIV17wmjPI_ZRMVMqzxEz0zdCW-R00TAUiUoMBdRblYc3KCqfAPKWyMhSlhhf_d0rSbhPzqz79Zi3-Jg3YfNO4bl5phjXqj9NquYKfYyUwbS3zVtU4IPW5hO9v9TWuGaGB2L6/s4096/IMG20260807160430.jpg",
+        "caption": "2026/08/07 第一次測試現場紀錄（二）"
+      },
+      {
+        "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjFf3KMcs5VXFfHt0-JJzgSXXOeSj4CDJLD-L3AKvdZC34e3FuC-XCBZeZiPemE3uf_HCRP_9ejGv7IhZfCLac0UAfnBHgI7ZPBaK1LTeE5CC-uFpn-lI6qTkiuaL3FbvevLTbJraAUeenqqsfIhwikvcNGjWc53DZN8Jl5JK-yDs3JcsWTuY90AxkRI-A/s4096/IMG20260807160302.jpg",
+        "caption": "2026/08/07 第一次測試現場紀錄（三）"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "test_label": "第 2 次測試（實體第 2 次）",
+    "date": "2026-08-12",
+    "date_display": "2026 年 8 月 12 日",
+    "mode_tag": "實體原型",
+    "title": "桌遊樂報-第二次測試詩情畫意+塗鴉神諭+動物消消樂",
+    "blog_url": "https://tanjteacher2023.blogspot.com/2026/08/blog-post_12.html",
+    "players": "阿錡、阿崇、小采、我",
+    "paragraphs": [
+      "今天2026/8/12跟阿錡阿崇小采一起測試我設計的詩情畫意桌遊。第一題大家畫了這些：左上角小彩畫的孫悟空真是傳神啊~然後阿崇阿錡就醫直再猶豫到底要猜是王孫還是王悟還是王空，一開始猜空，當然是錯了，又猜悟，還是錯，最後阿崇說了一句:總不會是王孫吧?答案寄售王孫啊~接著他問了一句:那為什麼是王孫?，他的這個疑問，完全說出了這桌遊的意義，如果能讓玩家願意去問這個詞的意思，那就成功啦~因為自己想要去了解的最難得啊~",
+      "左下是我畫的，一邊是葉子啊~花啊~樹枝啊~另一邊是貓啊~人啊~還有一個不牛不狗的，還引起一番爭論，最後我說是猴子~~~到底要猜什麼字呢?小采說:一邊是沒有生命的~一邊是有生命的，我說接近了~阿崇竟然就說出了\"動\"，哇喔~!阿崇懂我啊~我畫的一邊是植物，一邊是動物，植物打叉，動物打勾就是這個意思啊~",
+      "阿錡畫在右上角，一坨屎~阿崇猜說:隨便!，阿崇說接近了，同義詞~但一直搞了好久，最後才由阿崇說出隨意，看來這種提示這麼多，是否要扣分呢?阿崇畫的再右下角，小采說兩個人在對話?還是噴口水?阿崇提示說很吵的樣子~小采就說:喧嘩?喧鬧?最後就猜出了\"喧\"~ 就連這麼難的字都可以猜出來，但需要提示到什麼程度就見仁見智了。",
+      "因為之前有玩家反應只記得畫出的那一個字，對整句或整首還是印象不深，於是我們又玩了新想出來的玩法，這也是在玩了塗鴉神諭之後啟發的，依樣是每人抽一句詩詞，但這次是直接畫整句，也就是說要把整句的意思用圖畫出來，這就厲害了~!當然不禁止玩家查察這句的意思，這樣又引發玩家會去查這句詩的意思，更達到目的了~哈哈~",
+      "眾人畫完後，接著就像塗鴉神諭一樣，再多加4句詩下去，變成8句，從中看圖找出正確的詩句，最後再來個重組完整的一首詩，完美啊~這樣大家對這首詩詞就更有印象了啊~接著我們就玩了一次塗鴉神諭，眾人竟然覺得不愉快，小采既然說:我覺得剛才主任你設計得比較好玩~，我驚呼:天啊~!真假?接下來阿崇也說了同樣的話，看來我要升天啦~~~"
+    ],
+    "images": [
+      {
+        "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj7dnaV0ttBG-i3RTXTW0CBot3n-lbLdlUsyyS0Z1prV2PWyOI5efvketKHmL7uxKc8FZZrt57Lr6EMBcPavWwdpOCf99HhqKx4vNT7-Knmumv19Kg6IXCBkdCU4OflW6wcu6RsqwWdNfOhmOhECEHruZVF9AWBnqjzyNDhewJMPIH0q-iJ08hJDmG7Sqbe/s4096/IMG20260812141043.jpg",
+        "caption": "2026/08/12 第二次測試現場畫作"
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "test_label": "第 3 次測試（實體第 3 次）",
+    "date": "2026-08-17",
+    "date_display": "2026 年 8 月 17 日",
+    "mode_tag": "實體原型",
+    "title": "桌遊樂報-詩情畫意第三次測試~",
+    "blog_url": "https://tanjteacher2023.blogspot.com/2026/08/blog-post_17.html",
+    "players": "阿志主任、小采、阿崇、我",
+    "paragraphs": [
+      "今天2026/8/17我與阿志老師與小采，阿崇進行詩情畫意第三次測試。玩起來令阿志主任愉悅，順暢。但之後我們討論的是如何讓國文領域的詩情畫意跨域。走出辦公室，我看到了點矩陣紅綠燈在那閃啊閃的倒數計時，那是前前屆學生做的專題，給了我靈感。那就用點矩陣來顯示詩句，隱藏個別要畫的字，不就跨到電子電機領域了，哈哈。加上之前的APP型態就有兩個專題題目了~~"
+    ],
+    "images": []
+  },
+  {
+    "id": 4,
+    "test_label": "第 4 次測試（實體第 4 次）",
+    "date": "2026-08-19",
+    "date_display": "2026 年 8 月 19 日",
+    "mode_tag": "實體原型",
+    "title": "桌遊樂報-詩情畫意第四次測試+MAKE10",
+    "blog_url": "https://tanjteacher2023.blogspot.com/2026/08/make10.html",
+    "players": "小湘老師、阿皓、阿勛、阿錡、小采、我",
+    "paragraphs": [
+      "今天2026/8/19第四次測試詩情畫意桌遊，找了小湘老師，阿皓阿勛阿錡小采來測試。",
+      "今天測試一下個人模式的玩法規則，一個人畫眾人搶猜，猜對的人和畫的人都有一分。過程中發現，還是要有點口語提示才行。例如:小湘畫的是\"星垂平野闊\"的\"闊\"字，其他人猜出了\"寬\"，\"廣\"，\"大\"之類的字，但就是猜不出\"闊\"，此時畫家就可以稍微提示說:通常我們會在\"寬\"下面接哪個字啊~或是\"廣\"下面接哪個字啊~之類的。這樣會比較能猜出來。"
+    ],
+    "images": [
+      {
+        "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjdvuYKdEldjBL7wrAsGT96dBQ6pCL9Z9tvbHEiHrva0HgJvS4ehWwgpi9QMLHHWaXJ3T-WMEmec-XYY_oEGYl282Ua1Ap_HENpJ3Egdqx7JDWkJ48YPtQYh6EZwbbdhDmJISg7oyTxTwnRcKXauDmc-gqa2R3VcYWTtJSQJzGBmCzbbnpJ1asbPh3JqD9u/s4096/IMG20260819130327.jpg",
+        "caption": "2026/08/19 第四次測試現場紀錄（一）"
+      },
+      {
+        "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgchc1Yrm-w2yq15DesB_Yxrnpr3ZdD5dWbZN2K0i7_DcGoIQO6Sxtu9NqMPARNFj5FMC5i8IYEgQABl6P-4hewvzsguS1TqdygpVG68D5Sdgj8dEGRmEAPhcOSjuXtNrPDnH7fJzU5iMpsCbUBcREo3f6YNYYStE3yhE-cAfshDPVgH_V1nWFQUSwys43M/s4096/IMG20260819132112.jpg",
+        "caption": "2026/08/19 第四次測試現場紀錄（二）"
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "test_label": "第 5 次測試（實體第 5 次）",
+    "date": "2026-08-20",
+    "date_display": "2026 年 8 月 20 日",
+    "mode_tag": "實體原型",
+    "title": "桌遊樂報-詩情畫意第五次測試+奧秘小隊+塗鴉神諭",
+    "blog_url": "https://tanjteacher2023.blogspot.com/2026/08/blog-post_20.html",
+    "players": "阿榮、阿華、阿源、阿豪、我（首次 6 人局）",
+    "paragraphs": [
+      "今天2026/8/20阿榮阿華阿源阿豪來訪，進行了詩情畫意第五次測試，今天首次進行6人局，以團隊過關與個人計分的方式進行，即一方面以搶答來決定誰和畫家一起得分(個人分)，一方面團隊過關以四首詩就只能錯4個字以內，才算團體過關，並依總分(所有個人得分)給予團隊評價。今天阿源神猜，現場五個圖裡面猜對3個字，聽取蛙聲一片的\"蛙\"，清風半夜鳴蟬的\"半\"，路轉溪橋忽現的\"溪\"，太厲害了。然後自己畫的是兩三點雨山前的\"點\"，只見他拿出的畫布上一片空白，仔細一瞧才發現阿源在上面點了一個紅點~!!眼尖的阿榮馬上說出\"點\"這個字，就猜對了~真是服了他們的默契~",
+      "阿華為了表現七八個星天外的\"個\"字，竟然用了種族歧視用語，畫了一個塗黑的人，下面還用寫了個\"尼___\"，再提示眾人猜讀音，因為這\"個\"字很難用畫來形容吧~ 就像阿榮的明月別枝驚鵲的\"別\"也是很難畫，他畫了一隻鱉，讓人去猜讀音，這種諧音梗該怎麼辦也是問題?再來最後的團隊排詩句時間。發現這首8句的詞，還是要給頭尾句提示才比較能有個頭緒去排。",
+      "今天的玩家有下列反饋：\n1. 詩情畫意這個名字和傳情畫意類似易混淆，應該想個其他的名字。\n2. 一句可猜多字。\n3. 眾多詞句若混在一起，難以找出一首詩的全部內容。\n4. 猜的次數要有上限或者改為一人出題，眾人寫答案，看誰對。\n5. 有人表示以整句畫圖比較簡單，畫單一個字較難，也更對詩句有印象。\n6. 阿華表示應該結合電子設備如手機APP來出題目，跟我之前的想法不謀而合。"
+    ],
+    "images": [
+      {
+        "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiRppFL_Hy1TRtLXQ9M6a_7zu0Y-RDAWUmV40GpAi61KiHQu13nvnJzg73upy5dolSKNRiggyj2bg2H0oL7uNZIumtZRx2bXwPpG_sR36yRxA6rDhk4Q0172OdgbLrhla2-0mfr8yfGTbe3dD7Q7-hqKZ_kCR0uQsVBz7Os7ps3A_CpcWc4kem0aJp3ESRP/s4096/IMG20260820191058.jpg",
+        "caption": "2026/08/20 第五次測試現場畫作"
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "test_label": "第 6 次測試（實體第 6 次）",
+    "date": "2026-08-21",
+    "date_display": "2026 年 8 月 21 日",
+    "mode_tag": "實體原型",
+    "title": "桌遊樂報-詩情畫意第六次測試+奧秘小隊+橫豎+MAKE10",
+    "blog_url": "https://tanjteacher2023.blogspot.com/2026/08/blog-post_127.html",
+    "players": "阿勝、阿誠、小采、阿佑、我",
+    "paragraphs": [
+      "8/21第六次測試詩情畫意（我、阿勝、阿誠、小采、阿佑）。",
+      "心得:分兩個牌堆，一個牌堆玩團體模式，一個牌堆玩個人模式。個人模式:每個人畫一個字，給大家猜，方式為在答案本上寫出答案再出示，若無人猜對可猜第二次，畫家可給提示，若再無人猜對可再猜最後一次，過程中若有人猜對畫家與該玩家各得一分，若全部玩家猜對，畫家沒分，玩家各得一分。",
+      "團體模式:建立一個題組例如8句類似場景的詩句放在一起，四位玩家每人畫一句，再從8句中移除4句。剩下4句若都正確就過關。"
+    ],
+    "images": [
+      {
+        "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgjot8oILj0UndeB38Ki7wZBucrzx5p-zqs4kUX-y7WW2ZHfdNhe_ZiEfQfqwH8BSipblsjMubIUKBZlXH3zaagCmMLpPoh69544Qtrm2hgy9o1bGugaSQjZ6CSMyNVuxbrz7TW4bmbojUu-_Lcc4RKlkVeteH12ig6DjjQ7MjVm6cEWbzvqZccn0Kvy08U/s4096/IMG20260821104844.jpg",
+        "caption": "2026/08/21 第六次測試個人模式紀錄"
+      },
+      {
+        "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEji01kA8-FHryP_DU1yZlMt2AIrGfp5OMq_LnJEHF4fx_E_ckA4zpLmJAHK7mNup1v3aomdzAxX5NEmBMGKPxu47OEwTxOnz7m2T64RqoJLCKV_Cu5HiO31FcWoWfwErFlKxDV_bzP7emogZPEVZOYrTKt00Ug9C89eGFfzhj1FyfLVE4_-jE_bRSPyXvdX/s4096/IMG20260821110342.jpg",
+        "caption": "2026/08/21 第六次測試團體題組紀錄"
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "test_label": "第 7 次測試（實體第 7 次）",
+    "date": "2026-08-27",
+    "date_display": "2026 年 8 月 27 日",
+    "mode_tag": "實體原型",
+    "title": "桌遊樂報-詩情畫意第七次測試",
+    "blog_url": "https://tanjteacher2023.blogspot.com/2026/08/blog-post_749.html",
+    "players": "阿偉、小采、阿寬、阿錡、我",
+    "paragraphs": [
+      "8/27 詩情畫意第七次測試：測試正常模式1.2 - 阿偉，小采，阿寬，我，阿錡。",
+      "正常模式2有問題，若四人局，前三人互猜對方都猜對，那第四人就無題可猜。正常模式1也有小問題，若採用妙語說書人式計分，在少於四人局中，很容易發生都猜對的情況。",
+      "正常模式2解決方式:被猜過的玩家圖畫可以被重複猜，但分數會被瓜分。例如A玩家單獨一個人猜對B玩家的畫，A玩家得2分，如果是A C兩位玩家都猜中B玩家的畫，則AC玩家各得一分。被猜對的畫家得一分。"
+    ],
+    "images": [
+      {
+        "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjdkaAJxCGMepGo2mvJIbgsWbToxI3AgNAcLn84JdtQ9eTU-YmKXbNdHgs835zy9IUkRWc_IBe1hkoIX5WsGewKWlPaIHWQdpY0qu2h_BfA2oBN2rnUalmSJvZ92kJW-jlr5BCfWNmagJL_d4hoUhFp3brJ49nn_JUc6tP5jXZr5xO72-uNEwv1cVChb21J/s4096/IMG20260828145210.jpg",
+        "caption": "2026/08/27 第七次測試卡牌與畫作紀錄（一）"
+      },
+      {
+        "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiO6ox9OYNobrUBqix5hO_pvx_jND3xaPHFevVUYYuIj6TN2snOA9DjLQEXV7ngvJWObRvA6XzrZbKabAdfjIaYERmQT5oTlmRluaFXFQcxVKwpzMfPhXofAObNePpnDjbjmLxFjnpr1ANJ79GxVHdqaJp7MvEGLtUexpijZ9_OPEZ_UoP1YsxPMnREIOKM/s4096/IMG20260827161022.jpg",
+        "caption": "2026/08/27 第七次測試卡牌與畫作紀錄（二）"
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "test_label": "第 8 次測試（實體第 8 次）",
+    "date": "2026-08-28",
+    "date_display": "2026 年 8 月 28 日",
+    "mode_tag": "實體原型",
+    "title": "桌遊樂報-詩情畫意第八次測試+奧秘小隊+金曲猜歌王",
+    "blog_url": "https://tanjteacher2023.blogspot.com/2026/08/blog-post_28.html",
+    "players": "阿偉、小采、阿錡、小俞、阿崇、小亮、我（7 人局）",
+    "paragraphs": [
+      "接下來就進行了詩情畫意的第八次測試 正常模式2：我，阿偉，小采，阿錡，小俞，阿崇，小亮。",
+      "修正昨天的問題後還是出現新的問題:若有人想要拿的詩詞已被先前的玩家拿去放在某玩家面前，就會出現問題。",
+      "解決方案我提議:每人用不同顏色的筆作畫，加上每句詩詞編號。玩家就可以把要猜的詩詞編號寫在另一位玩家的圖上。就不用將場中的詩詞拿起來。缺點就是成本又會上升。",
+      "小采提議:每個玩家輪流猜一個其他玩家的畫，第一位玩家將詩句編號與玩家人名寫在自己的板子上公開。再輪到第二位玩家寫答案公開，以此類推。每人只猜一個玩家，若猜相同玩家的畫，就瓜分分數。這樣也可以不用分顏色的筆。"
+    ],
+    "images": [
+      {
+        "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj1PCj3022xThyphenhyphenp_0HpSAnXB1fbXPcygYuluKzyU05HOhdB-8oPIiQNs5vP8pkz_V-OErRbS1QNxQFO1sKiDHsT6E8x0W3IPPGzK88xX36cChnQlp0NSiGntFqLm2TMCc3FCengqT52dx9ylXVY1tmo-URUpWXxH8i7Dn0xekUIDl7_9Sfb4MHdlN9CvS-Z/s4096/IMG20260828150427.jpg",
+        "caption": "2026/08/28 第八次測試 7 人局現場紀錄"
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "test_label": "第 9 次測試（實體第 9 次）",
+    "date": "2026-08-29",
+    "date_display": "2026 年 8 月 29 日",
+    "mode_tag": "實體原型",
+    "title": "桌遊樂報-詩情畫意第九次測試",
+    "blog_url": "https://tanjteacher2023.blogspot.com/2026/08/blog-post_29.html",
+    "players": "老婆、妮妮、我（家庭 3 人局）",
+    "paragraphs": [
+      "今天2026/8/29和老婆妮妮進行詩情畫意第九次測試：測試正常模式1，三個題組，得到以下的建議：\n1. 牌卡解析度要更好一點\n2. 要有QR CODE連結到完整詩句解析\n3. 在寫答案時不要寫詩句編號，要寫這句詩的文字內容，反而可以讓玩家增加印象\n4. 猜測答案時，若是寫在畫圖版空白處會影響其他人看圖，建議還是使用答案紙來書寫猜測的玩家姓名和對應詩句。(但是用這種筆寫的字勢必很大)"
+    ],
+    "images": [
+      {
+        "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgEgpRMeOlwptT95az9AQxNAmJPjupRTXmJfQTXieJl3pcIOrmwCaOBEUC8oBusP1ZgQvPSIBrl5-2O49rGu1zsBTBFcWF66iprffuV-BIhNkmFII3tmpUyq2BlBhJmJA2ZKLY3YYR6i_g250CDZxr7fvEV7KpbqGFSnMj_XX2N3im_lWuDcARxWdNoUJCO/s4096/IMG20260829154839.jpg",
+        "caption": "2026/08/29 第九次測試家庭試玩紀錄"
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "test_label": "第 10 次測試（實體第 10 次）",
+    "date": "2026-09-01",
+    "date_display": "2026 年 9 月 1 日",
+    "mode_tag": "實體原型",
+    "title": "桌遊樂報-詩情畫意第十次測試+追隨達爾文",
+    "blog_url": "https://tanjteacher2023.blogspot.com/2026/08/blog-post_31.html",
+    "players": "阿崇、阿耀、阿錡、阿堃、小芳、我",
+    "paragraphs": [
+      "今天2026/9/1和阿崇阿耀阿錡阿堃小芳一起測試了第10次的詩情畫意。",
+      "主要是測試變體規則:字裡行間的玩法，也就是最初猜一個字的玩法，因為規則做了比較詳細的設定，測試的結果發現在第一次只看圖不能交談的情況下，幾乎猜不到，而且會有人想很久也寫不出一個字，應該要用沙漏設定時間。但在進入口頭提示的時候，又會太容易就猜到，可能要限制只能提示一句話，這樣才不會一直提示到所有人都猜對了。",
+      "在玩過了全景圖題組模式之後，這個玩法竟然變得沒有那好玩的感覺，有點想要捨棄這個部份了。"
+    ],
+    "images": [
+      {
+        "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjwYy0Eww-kEMMXv2iUtZubxF0heeKwjvvOvt4y_-pUGm4QkApQk0HKKeTzLP2p2bFabXDx5WR_YO9TTt36vwOohmw3I7IX7RXvmzBi7bfLahhl7lzcdO7lh9I-6SOXKpYb-N2lelMu71k43EPBAMsYowkjgyU4-TR0uWRNqo3xw5hYa6OiHncphXf7Gymr/s4096/IMG20260901131232.jpg",
+        "caption": "2026/09/01 第十次測試現場紀錄"
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "test_label": "第 11 次測試（實體第 11 次）",
+    "date": "2026-09-03",
+    "date_display": "2026 年 9 月 3 日",
+    "mode_tag": "實體原型",
+    "title": "桌遊樂報-詩情畫意第11次測試+侍魂曉+部件獸+十分機靈",
+    "blog_url": "https://tanjteacher2023.blogspot.com/2026/09/blog-post_02.html",
+    "players": "國文老師瑩瑩、我",
+    "paragraphs": [
+      "9/3第11次測試詩情畫意：請國文老師瑩瑩來玩玩，他的建議是要分難度，從國小到國高中到一般民眾。",
+      "擴充後續：古文篇，古典小說篇（有很多對仗的句子或作者的詩）。"
+    ],
+    "images": [
+      {
+        "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiky4mD3EDa4FPjzKcf_5BrtJFLGmDI84OPhy0-vVwQnhjir45Ow2L7PK5yvxfemLGpUdja3vfXFCx0ENSVXI-pmNL_4PPFzoRbvhAx66qWxN69HC5b65eHMJSg9d4kc8FKZOlAL9e5-mGaElVQMOKAsRIJMLEs_-nKUaHvru30NBViFfGFeZ_i4kG2FTRw/s4096/IMG20260903155352.jpg",
+        "caption": "2026/09/03 第十一次測試（國文老師試玩）"
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "test_label": "第 12 次測試（實體第 12 次）",
+    "date": "2026-09-11",
+    "date_display": "2026 年 9 月 11 日（上午）",
+    "mode_tag": "實體原型",
+    "title": "桌遊樂報-詩情畫意第12.13次測試（上午場：畫板分區與檔板結構測試）",
+    "blog_url": "https://tanjteacher2023.blogspot.com/2026/09/blog-post_10.html",
+    "players": "電機三甲小夥伴、我",
+    "paragraphs": [
+      "今天2026/9/11跟電機三甲小夥伴測試了第12次的詩情畫意。有一個重大發現，就是在寫答案的時候，應該用第二頁來寫，第一頁畫的圖要以反方向來畫，這樣就可以把第一頁的圖立起來給大家看，同時自己在寫猜測的答案時，第一頁也有檔板功能，真是一舉兩得。但變成兩頁，成本也提高。另一個方案就是還是用一個小白板，切成上面2/3畫圖用，跟下面1/3猜測用，上半部的圖一樣是要顛倒方向，小小缺點就是沒有檔板功能了，但卻可以精簡成一頁。",
+      "玩的過程中也發現大家會想要不只猜測一個人的圖，也想要猜更多人的圖，那不如就開放可以猜第2~3個人的圖，試看看統計分數的時候會不會太麻煩。"
+    ],
+    "images": [
+      {
+        "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjWB2eI5f86VY_S2Yu5CC_oADya-cA69SzJtmIThBYT4TvbV3INFZGgym0nYjbG4RVQNZVTu47wS7ZvtEsJcbhkZUrLDqY06pOI4_zhR8ACzXyQmYdn0AaX8UuSTed0UX8Cp_OI5k5OOh10rN7clpIVpIItMcBgDoRFbxzNvfjWsqfIjzQiTl-nz3GVQNr7/s4096/IMG20260911104320.jpg",
+        "caption": "2026/09/11 第十二次測試（畫板分區結構一）"
+      },
+      {
+        "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhzpKdRDMZ0nN8v0Z7Na0slAMPzTBRNwX2wtC6DaovnVtdHyvWsr0U4ChyDupvssMmHxuWUgUKhPBFyYEuBoHfGaHC8BuHyUyymXCqPUCs7uZT8zIybY-y_8EUgbu6lFAzUy5Wrxdsj56tSVgpAWZJIeXHoYipHslCpS3CjXDzJ9IJ5U8rgHbCfswUYiUJc/s4096/IMG20260911103445.jpg",
+        "caption": "2026/09/11 第十二次測試（畫板分區結構二）"
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "test_label": "第 13 次測試（實體第 13 次）",
+    "date": "2026-09-11",
+    "date_display": "2026 年 9 月 11 日（下午）",
+    "mode_tag": "實體原型",
+    "title": "桌遊樂報-詩情畫意第12.13次測試（下午場：校友阿齊與小采）",
+    "blog_url": "https://tanjteacher2023.blogspot.com/2026/09/blog-post_10.html",
+    "players": "六屆校友阿齊、小采、我",
+    "paragraphs": [
+      "2026/9/11下午竟然是六屆的阿齊來訪，就跟他聊聊近況，原來高科大畢業後簽了志願役去國防大學勤務連，就是之前我待過五個月的政戰學校，改名叫國防大學了。今天和阿齊與小采一起進行第13次詩情畫意的測試，阿齊提出了一個驚人的建議:發動陷阱卡蓋住部分的圖，讓其他玩家更難猜出特定玩家的圖，這主意很棒啊~再來想想細節。"
+    ],
+    "images": [
+      {
+        "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgGoYvFI5DXXNEJiuK5CA9c5h4a39elOp9pHJ_XH6hYeHKRPjV2IkxvquPOYOGpajPSF1sDaQ0Nid83d1-p395ALFVBsRJPrNYfAgv9SX_AVUFvDnkopIYu-GQuha5kFmVNHhsGppVDfjlPTRJggiUjby91mCd4Tkuuq0iHqQBa_HcN8kBSEtd04WGOjHlh/s4096/IMG20260911155449.jpg",
+        "caption": "2026/09/11 第十三次測試現場紀錄"
+      }
+    ]
+  },
+  {
+    "id": 14,
+    "test_label": "第 14 次測試（實體第 14 次）",
+    "date": "2026-09-24",
+    "date_display": "2026 年 9 月 24 日（上午）",
+    "mode_tag": "實體原型",
+    "title": "桌遊樂報-詩情畫意第14.15次測試（上午場：國文老師小玲）",
+    "blog_url": "https://tanjteacher2023.blogspot.com/2026/09/1415.html",
+    "players": "國文老師小玲、我",
+    "paragraphs": [
+      "今天2026/9/24找了國文老師小玲來進行第14次的詩情畫意桌遊。她玩完的感想是題目要分級，而且她提出了一個想法很不錯，她說每張卡片可以依據畫的難易程度給予不同的分數，例如今天有一句詩裡面有「春意闌」三個字，代表春天闌珊、春天快過去的意思，這句我就不懂了，因此可以設定為3分，平常的卡片就2分，加上分數平分機制，也是可以考慮放進來。"
+    ],
+    "images": [
+      {
+        "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjt6uBY5ScDQ0UJ4cPFFlgGfSUTlMXM5j5rpgAWKJldiZyVxSK3If5q2NMDpXmkgUgVEavTNES7xuilKbeROVx-r9OIvZYfjuhmb4QYWK8AbaX8UrHmmqGBXoigS9NYLtleSiw4A5CyczaxvB8paYoMAQguUMHSK4EjnSxsFUrfgafOjyX18A_OuB5yqjsO/s4096/IMG20260924115449.jpg",
+        "caption": "2026/09/24 第十四次測試（國文老師小玲試玩）"
+      }
+    ]
+  },
+  {
+    "id": 15,
+    "test_label": "第 15 次測試（實體第 15 次）",
+    "date": "2026-09-24",
+    "date_display": "2026 年 9 月 24 日（下午）",
+    "mode_tag": "實體原型",
+    "title": "桌遊樂報-詩情畫意第14.15次測試（下午場：小淇老師與小采）",
+    "blog_url": "https://tanjteacher2023.blogspot.com/2026/09/1415.html",
+    "players": "小淇老師、小采、我",
+    "paragraphs": [
+      "下午小淇老師剛好也來，我就把她拉來進行第15次測試，她一開始也是畏懼畫畫，說她不會畫畫，但我說我們都會腦補的，果不其然，她畫的山和雲還有雨真的是相當需要腦補，而我和小采也都完全猜出她的詩句:「山色空濛雨亦奇」，這句還真是美啊~",
+      "小采畫的有晚上的月亮，也有地上的河流，還有下雨但最後畫了雪花形狀，我就不懂了，只能根據其他元素來猜中:「寒雨連江夜入吳」，看來雪花是要表現出寒冷的意思，月亮要表達夜晚，都有到位。我畫了窗簾和窗戶外面下著雨，就被猜出來是「簾外雨潺潺，春意闌珊」。小淇老師很有自信地說，我們三個都很會畫也很會猜啊~"
+    ],
+    "images": [
+      {
+        "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiTdalL5NOKAP694XWgYRcSIbWIPhvseRmEZr_B_z_meTHDp7Sz-h5ZZlSi6GY3lPame6ezyW50ViNIhnariRGp1ExC-gkiwc81IEX4H_Jwltf371N1_pro3piHjT2pTz4tDJCi3Uiv5AI61rK9UruIWmQFwRxORefvDOKGomQlHXbtHvWUhtJLMtAp81Cu/s4096/IMG20260924155354.jpg",
+        "caption": "2026/09/24 第十五次測試畫作與意象聯想"
+      }
+    ]
+  },
+  {
+    "id": 16,
+    "test_label": "第 16 次測試（實體第 16 次）",
+    "date": "2026-09-25",
+    "date_display": "2026 年 9 月 25 日",
+    "mode_tag": "實體原型",
+    "title": "桌遊樂報-中秋連假桌遊日6小時:詩情畫意第16次測試",
+    "blog_url": "https://tanjteacher2023.blogspot.com/2026/09/3.html",
+    "players": "阿勝、阿立、我",
+    "paragraphs": [
+      "今天是2026/9/25中秋連假第一天，照慣例，依然是個桌遊日啊~三個人閒聊一下，當然要來進行詩情畫意第16次的測試，這次把詩中有畫模式(競爭+合作玩法)和畫中有詩模式猜圖玩法都測試了一遍，阿立國文程度較好，玩得非常起勁，甚至也想到了要能在牌背加入全詩和翻譯的功能，阿勝則是國文苦手，所以玩到後面就有一點頭暈腦脹，這也是很好的測試對象，看看一般國文程度不佳的玩家會有的反應，但整體而言，兩人的評價都是正面的。以下是今天的試玩繪圖："
+    ],
+    "images": [
+      {
+        "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhT1Da8pVeqAUpGGebcJOZDM-JBj28d2rDVcmOSkGCWJnQFvCXeY_SihRUjoicb3zXhD588chnO3w2I-KofuL56CtzLL-l1oGjoQkp-mVThFS42OnaYo1ehfiucuX2qKFNvfr_ch1S9bVnX24LcYwewlLjKRgTWGGlzv-4wKRc1wDrmGCp88yKDChjk4llo/s4096/IMG20260925113708.jpg",
+        "caption": "2026/09/25 第十六次測試雙模式試玩繪圖（一）"
+      },
+      {
+        "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgSPbe7ae48mxdLFvQ00npkGhKSZvf77gA1IGqeHBdZOy3LHMy3ATvnb4B6P3S8JwEnmFoIAHEiHgWLImNyyCDwpqtqOSudQfqFdwtRMGf_ICRBog18mvjxZW9Sdz1efGzAqoeH5zHz7zxIkQ_eQX0Pd7PwTKzDISSWAjhp3jVcAW-Awm8Jraa9AVFt4SLQ/s4096/IMG20260925113129.jpg",
+        "caption": "2026/09/25 第十六次測試雙模式試玩繪圖（二）"
+      }
+    ]
+  },
+  {
+    "id": 17,
+    "test_label": "第 17 次測試（網頁版第 1 次）",
+    "date": "2026-09-29",
+    "date_display": "2026 年 9 月 29 日",
+    "mode_tag": "網頁版",
+    "title": "桌遊樂報-詩情畫意第17-19次測試（9/29 第 17 次：WebApp 平板模式首測）",
+    "blog_url": "https://tanjteacher2023.blogspot.com/2026/10/17-18.html",
+    "players": "阿偉、阿錡、小琇、我",
+    "paragraphs": [
+      "9/26：畫中有詩的模式不採混淆元素，有什麼畫什麼，讓大家容易從元素中就猜對，但採用搶猜方式。已完成兩題組16圖。新想法:建立WEBAPP玩畫中有詩模式，使用平板顯示圖片較大較明顯，平板周圍放實體詩句卡，讓玩家看圖猜詩句，於平板上按鈕搶答。",
+      "9/28：初步完成WEBAPP畫中有詩的平板模式。建立11個題組共約100多張圖，三天連假當畫圖大師啊~",
+      "9/29：詩情畫意第17次測試:我阿偉阿錡小琇，建議:字要雙向更清楚，從題組抽題庫，縮減為20秒回應時間。加入跳過此題按鈕和中途結束遊戲按鈕。新想法:KAHOOT方式玩法。"
+    ],
+    "images": [
+      {
+        "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgt7cg1e3nChw0wCCrqvtZLfUTImnlRAi05JuG0ChuHmBvlhI_9qcFifaemn6mgQFwJbdpUEuUnCu5qoSdlbj2w-zl2UplUimtr2nqkkCDREZGNl7sQlp0cvhVA70-S2B7ZLHbaq-jBesBYDJlhzrv_fQKxJIoMzlil5_3YWAvfc83pCgHRCfMflGC61ixM/s4096/IMG20260929185401.jpg",
+        "caption": "2026/09/29 第十七次測試 WebApp 平板模式首測"
+      }
+    ]
+  },
+  {
+    "id": 18,
+    "test_label": "第 18 次測試（網頁版第 2 次）",
+    "date": "2026-09-30",
+    "date_display": "2026 年 9 月 30 日（上午）",
+    "mode_tag": "網頁版",
+    "title": "桌遊樂報-詩情畫意第17-19次測試（9/30 第 18 次：阿麟師與小采）",
+    "blog_url": "https://tanjteacher2023.blogspot.com/2026/10/17-18.html",
+    "players": "阿麟師、小采、我",
+    "paragraphs": [
+      "9/30:第18次測試:我阿麟師小采:詩詞選項底色要分明。可選每個題組題數，並依題數*1.5倍選項數。"
+    ],
+    "images": [
+      {
+        "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhWL198s5nIhep3XplJAX7QtWLK4sgkH9BblSUfwiOnHvV8u4IukTyuWV_TrvvVv-kDgDSwCJ3isW8E3Fgoy8isYNnkeXpwVwR7er5pP8dPfVeRPLyK0oZEaTifI9fpUnTOdoZ8XAy1I6LYy753YhKtOA8wKlbUDw7tJPmwKbAUZB75ff87ZJPKwcgbfllo/s4096/IMG20260930114309.jpg",
+        "caption": "2026/09/30 第十八次測試平板介面優化"
+      }
+    ]
+  },
+  {
+    "id": 19,
+    "test_label": "第 19 次測試（網頁版第 3 次）",
+    "date": "2026-09-30",
+    "date_display": "2026 年 9 月 30 日（下午）",
+    "mode_tag": "網頁版",
+    "title": "桌遊樂報-詩情畫意第17-19次測試（9/30 第 19 次：6 名高中學生圍桌對戰）",
+    "blog_url": "https://tanjteacher2023.blogspot.com/2026/10/17-18.html",
+    "players": "6 名高中學生",
+    "paragraphs": [
+      "第19次測試:6學生:圖片要變換方向才公平，詩詞選項不要隨機變換位置，依座位面對面更改六人局按鈕位置。"
+    ],
+    "images": [
+      {
+        "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj5iHWavnFyKBOprLrG2IG0mpFPERgYc0reutvzFkF7rh8j1KUlnRr5UQn_zupoBMk_CNsZ_D6Qt1m4Vjvfh9JeG9zErerfFZ3_n8ircgpV6JYuRNnq6rnAaQHB44XL2DaXPBXJtHu91we4g7rJg0kAFd9H0282aOzOyohX3xWt7vYy-tpvp1i74BiLoD1a/s4096/IMG20260930154552.jpg",
+        "caption": "2026/09/30 第十九次測試（6 人面對面座位按鈕配置）"
+      }
+    ]
+  },
+  {
+    "id": 20,
+    "test_label": "第 20 次測試（網頁版第 4 次）",
+    "date": "2026-10-01",
+    "date_display": "2026 年 10 月 1 日",
+    "mode_tag": "網頁版",
+    "title": "桌遊樂報-第20次詩情畫意測試+極簡三國+王權鑄骰",
+    "blog_url": "https://tanjteacher2023.blogspot.com/2026/10/20vsvs.html",
+    "players": "小亮、我",
+    "paragraphs": [
+      "2026/10/1:詩情畫意第20次測試:小亮，建議:翻轉圖像鈕，個人留名排行榜。加入古典古箏背景配樂與開關按鈕~悅耳啊~"
+    ],
+    "images": []
+  },
+  {
+    "id": 21,
+    "test_label": "第 21 次測試（網頁版第 5 次）",
+    "date": "2026-10-02",
+    "date_display": "2026 年 10 月 2 日",
+    "mode_tag": "網頁版",
+    "title": "桌遊樂報-詩情畫意第21次測試",
+    "blog_url": "https://tanjteacher2023.blogspot.com/2026/10/1.html",
+    "players": "多名高中學生、我",
+    "paragraphs": [
+      "2026/10/2剛剛跟一堆學生經過第21次的試玩又出現要修改的地方了。",
+      "1. 一開始圖片出來時，有人會迫不急待就搶答盲猜，或利用看選項的10秒鐘去猜，導致其他人無法看清題目。因此設定前10秒鐘時間為不能搶答時間，須等10秒鐘過後，按鈕亮起才能搶答。這10秒鐘圖面會在第6秒鐘自動旋轉一次，讓坐對面的玩家可以看清楚。",
+      "2. 發現有時候兩人會以非常接近的時間搶按按鈕，於是就會變成一人按到作答鈕後另一人煞不住車(停不住手)，就直接往選項按下去了，導致影響了作答者的權益，在這次測試中發生了2~3次，所以想了以下方法來預防:當有人按下搶答鈕時，畫面會先出現一個全版圖顯示:「玩家幾，請作答。」顯示一秒鐘，再出現詩句選項，這樣就不會誤觸了。",
+      "接下來又跟AI搞出了以下功能：\n💧 6秒液體蓄水充能動畫\n📊 多題組複選、跨題組累積總分\n🏆 中場休息排行榜與最終冠軍總榜\n🍄 動態保底與連續未發動機率提升的「雙倍積分逆轉道具」"
+    ],
+    "images": []
+  },
+  {
+    "id": 22,
+    "test_label": "第 22 次測試（網頁版第 6 次）",
+    "date": "2026-10-03",
+    "date_display": "2026 年 10 月 3 日",
+    "mode_tag": "網頁版",
+    "title": "桌遊樂報-詩情畫意第22-23次測試（10/3 第 22 次）",
+    "blog_url": "https://tanjteacher2023.blogspot.com/2026/10/22-23.html",
+    "players": "阿皓、阿勳、我",
+    "paragraphs": [
+      "10/3:第22次測試詩情畫意(電子版)，我阿皓阿勳，加入按鈕水位漸滿動畫，開場10秒內旋轉畫面鈕失效。"
+    ],
+    "images": []
+  },
+  {
+    "id": 23,
+    "test_label": "第 23 次測試（網頁版第 7 次）",
+    "date": "2026-10-04",
+    "date_display": "2026 年 10 月 4 日",
+    "mode_tag": "網頁版",
+    "title": "桌遊樂報-詩情畫意第22-23次測試（10/4 第 23 次）",
+    "blog_url": "https://tanjteacher2023.blogspot.com/2026/10/22-23.html",
+    "players": "作者自主平衡測試",
+    "paragraphs": [
+      "10/4：第23次測試詩情畫意(電子版)，我自己測試。修正落後機制：落後玩家開場5秒提前作答，保證50-75-100%機率觸發，按鈕發光閃爍提醒，落後第三名達2分以上才觸發。加上搶按吉祥物加分。"
+    ],
+    "images": []
+  },
+  {
+    "id": 24,
+    "test_label": "第 24 次測試（實體第 17 次）",
+    "date": "2026-11-27",
+    "date_display": "2026 年 11 月 27 日",
+    "mode_tag": "實體原型",
+    "title": "桌遊樂報-詩情畫意第24次測試",
+    "blog_url": "https://tanjteacher2023.blogspot.com/2026/11/24.html",
+    "players": "高一新生阿璿、小庭、阿堯、我",
+    "paragraphs": [
+      "今天2026/11/27為了校內閱讀節的培訓，跟一年級新生進行詩情畫意的實體試玩。玩家有我阿璿小庭，阿堯。"
+    ],
+    "images": [
+      {
+        "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgnTGIrJW42nwD1z_a0tmBfc2BiushWKTtzxfDUppdFzcXHIPQNPLTyNeOe7DeGy-KsVQandTkhK4-ccL3Zx7mQe9nO1ln9zwqIUJQ2kaXz8TeCWYpIVjvwJU2fNA5SyS2vInysC1WaRfUDo-WwCJqJrVSB7L7lxqnslJ_lqxvDwF1vV3Av6tkoE9uD5kOq/s4096/IMG20261127151646.jpg",
+        "caption": "2026/11/27 第二十四次測試（校內閱讀節新生培訓一）"
+      },
+      {
+        "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiuyrmBIpRrBJYCiS7vZlff91LcRyed8WmoRJWPoW-n22qw8u2iBFGrYo38nJyHWtpS_iIQGOggipuxNL1UnK76Ks6LA90lwiB6thWOy8Zppcr4nL2JzTzcP2liM-xNASUR3yCA-zkoMIlxY1YcZJkpiM7mNNzIJ6XDtzaF_XE4I8nTB-GIXEF3ArqflPw9/s4096/IMG20261127150440.jpg",
+        "caption": "2026/11/27 第二十四次測試（校內閱讀節新生培訓二）"
+      }
+    ]
+  },
+  {
+    "id": 25,
+    "test_label": "第 25 次測試（實體第 18 次）",
+    "date": "2026-12-02",
+    "date_display": "2026 年 12 月 2 日",
+    "mode_tag": "實體原型",
+    "title": "桌遊樂報-好久沒玩啦~12魔骰+極簡三國+詩情畫意第25次測試+神域守衛戰+暗影特工",
+    "blog_url": "https://tanjteacher2023.blogspot.com/2026/12/12.html",
+    "players": "阿偉、小亮、小婷、阿錡、阿祐、我（6 人局）",
+    "paragraphs": [
+      "等到他們打完球已經是6點半了，阿偉小亮小婷阿錡都來加入我和阿祐一起玩了詩情畫意，這也是第25次測試。",
+      "阿錡在月亮題組裡畫了一個人在開門，一開始眾人沒注意到他在畫什麼，只有阿偉默默在他的白板上寫下答案，直到阿錡一直嚷著說:我的很好猜~我的很好猜~，我才注意到他畫的~哎呀!就是那一句嘛~於是我就也選了他的圖來作答，等到公開答案的時候，我才知道阿偉也是猜阿錡畫的，我們都猜對答案:「僧敲月下門」，這樣分數就會對半平分了啊~但這還沒完，小婷也公開了她的答案，竟然也是阿錡的僧敲月下門，所以我們三人就沒分了!!!",
+      "這就是這遊戲的殘酷之處啊~今天又把正式規則順了一次:第一輪猜測過後，進入額外加分輪，無人猜對的畫作可以開放其他玩家依序猜測，由目前分數最少的玩家開始，依目前個人分數由低到高順序猜測無人猜對的畫作一輪，若輪到自己猜測時只剩自己的畫作可猜則跳過，猜對的玩家得到1分，畫師不得分。額外加分這一輪過後仍有無人猜對的畫作，則該畫師扣1分。"
+    ],
+    "images": [
+      {
+        "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjkBkKmg-5w9w2TKK1o4wiq-1c4dX5KFzj6TZHYgTRaHK9lKp-UACE6neHtNqLErUovcKo8BgyF3t-ah9yrzp3nIUBk6zRRpTW_382BGC6MYWoczwkqnH2rOJGeYpJdOJNg39r9JhghxjmvV0ixfjHG1SKs4d8kTdarIQZCQzpmvUnhLS4TDntKHuuRXSaF/s4096/IMG20261202192339.jpg",
+        "caption": "2026/12/02 第二十五次測試現場紀錄（一）"
+      },
+      {
+        "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEir85aHsKuHvAuCJBx7eprRf3MB8dhPENKbIXMtKlRnHy7eb9cKKU6IKapd4kyuxOyVqglvcBS0jjw4SVCzVrSRimjeI96A56-ZDBBopxHmUpOtFt888zLBE10yuY0WeXtRkoJukkLpiFhYdEJfiHxRche2O-PXhvO_x9lhA03FzI-79-i76bgXEOJ3Id6K/s4096/IMG20261202191218.jpg",
+        "caption": "2026/12/02 第二十五次測試現場紀錄（二）"
+      }
+    ]
+  }
+];
+
+const timelineContainer = document.getElementById("timelineContainer");
+const dateJumpStrip = document.getElementById("dateJumpStrip");
+const emptyState = document.getElementById("emptyState");
+const searchInput = document.getElementById("searchInput");
+const filterBtns = document.querySelectorAll(".filter-btn");
+
+let currentFilter = "all";
+let currentQuery = "";
+
+function renderJumpStrip() {
+  dateJumpStrip.innerHTML = TEST_POSTS.map(post => {
+    const isWeb = post.mode_tag === "網頁版";
+    const shortDate = post.date.slice(5).replace("-", "/");
+    return `<a class="date-chip ${isWeb ? "web" : ""}" href="#test-${post.id}">第${post.id}次 (${shortDate})</a>`;
+  }).join("");
+}
+
+function renderPosts() {
+  const q = currentQuery.trim().toLowerCase();
+  const filtered = TEST_POSTS.filter(post => {
+    if (currentFilter === "實體原型" && post.mode_tag !== "實體原型") return false;
+    if (currentFilter === "網頁版" && post.mode_tag !== "網頁版") return false;
+    if (currentFilter === "has-photo" && (!post.images || post.images.length === 0)) return false;
+
+    if (q) {
+      const haystack = [
+        post.test_label,
+        post.date,
+        post.date_display,
+        post.title,
+        post.players,
+        ...post.paragraphs
+      ].join(" ").toLowerCase();
+      return haystack.includes(q);
+    }
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    timelineContainer.innerHTML = "";
+    emptyState.style.display = "block";
+    return;
+  }
+
+  emptyState.style.display = "none";
+  timelineContainer.innerHTML = filtered.map(post => {
+    const isWeb = post.mode_tag === "網頁版";
+    const parasHtml = post.paragraphs.map(p => `<p>${escapeHtml(p)}</p>`).join("");
+    const photosHtml = (post.images && post.images.length > 0)
+      ? `<div class="photo-grid">
+          ${post.images.map(img => `
+            <figure class="photo-item" onclick="openLightbox('${img.url}', '${escapeAttr(img.caption)}')">
+              <img src="${img.url}" alt="${escapeAttr(img.caption)}" loading="lazy" />
+              <figcaption class="photo-caption">${escapeHtml(img.caption)}（點擊放大）</figcaption>
+            </figure>
+          `).join("")}
+        </div>`
+      : "";
+
+    return `
+      <article class="post-card ${isWeb ? "web-card" : ""}" id="test-${post.id}">
+        <div class="card-header">
+          <div class="badges">
+            <span class="badge-test">${escapeHtml(post.test_label)}</span>
+            <span class="badge-date">📅 ${escapeHtml(post.date_display)}</span>
+            <span class="badge-mode ${isWeb ? "web" : ""}">${escapeHtml(post.mode_tag)}</span>
+          </div>
+          <a class="orig-link" href="${post.blog_url}" target="_blank" rel="noopener noreferrer">查看原始 Blog 文章 ↗</a>
+        </div>
+        <h2 class="post-title">${escapeHtml(post.title)}</h2>
+        <div class="players-line">👥 參與人員：${escapeHtml(post.players)}</div>
+        <div class="post-body">${parasHtml}</div>
+        ${photosHtml}
+      </article>
+    `;
+  }).join("");
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function escapeAttr(str) {
+  return String(str).replace(/'/g, "\'").replace(/"/g, "&quot;");
+}
+
+filterBtns.forEach(btn => {
+  btn.addEventListener("click", () => {
+    filterBtns.forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentFilter = btn.dataset.filter;
+    renderPosts();
+  });
+});
+
+searchInput.addEventListener("input", (e) => {
+  currentQuery = e.target.value;
+  renderPosts();
+});
+
+// Lightbox
+const lightbox = document.getElementById("lightbox");
+const lightboxImg = document.getElementById("lightboxImg");
+const lightboxCap = document.getElementById("lightboxCap");
+const lightboxClose = document.getElementById("lightboxClose");
+
+function openLightbox(url, cap) {
+  lightboxImg.src = url;
+  lightboxCap.textContent = cap;
+  lightbox.classList.add("open");
+}
+
+lightboxClose.addEventListener("click", () => lightbox.classList.remove("open"));
+lightbox.addEventListener("click", (e) => {
+  if (e.target === lightbox) lightbox.classList.remove("open");
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") lightbox.classList.remove("open");
+});
+
+renderJumpStrip();
+renderPosts();
+</script>
+</body>
+</html>
